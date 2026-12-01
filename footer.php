@@ -8,6 +8,9 @@
             <?php if ($tagline = get_theme_mod('ol_school_tagline', get_bloginfo('description'))): ?>
             <p><?php echo esc_html($tagline); ?></p>
             <?php endif; ?>
+            <?php if ($affiliation = get_theme_mod('ol_school_affiliation', '')): ?>
+            <p class="footer-affiliation"><?php echo esc_html($affiliation); ?></p>
+            <?php endif; ?>
              <?php if ($address = get_theme_mod('ol_address')): ?><p><?php echo nl2br(esc_html($address)); ?></p><?php endif; ?>
         </section>
 

@@ -29,6 +29,62 @@ function oni_lana_setup() {
 }
 add_action( 'after_setup_theme', 'oni_lana_setup' );
 
+/**
+ * Ensure a default static homepage exists when activating the theme.
+ */
+function oni_lana_set_default_static_homepage() {
+    if ( 'page' === get_option( 'show_on_front' ) && absint( get_option( 'page_on_front' ) ) > 0 ) {
+        return;
+    }
+
+    $existing_home = get_pages( array(
+        'post_type'   => 'page',
+        'post_status' => 'publish',
+        'meta_key'    => '_wp_page_template',
+        'meta_value'  => 'page-home.php',
+        'number'      => 1,
+    ) );
+
+    if ( ! empty( $existing_home ) ) {
+        $home_page_id = $existing_home[0]->ID;
+    } else {
+        $by_path = get_page_by_path( 'home' );
+        if ( $by_path && 'publish' === $by_path->post_status ) {
+            $home_page_id = $by_path->ID;
+        } else {
+            $home_page_id = wp_insert_post( array(
+                'post_title'   => __( 'Home', 'oni-lana' ),
+                'post_name'    => 'home',
+                'post_status'  => 'publish',
+                'post_type'    => 'page',
+                'post_content' => '',
+            ) );
+        }
+
+        if ( $home_page_id && ! is_wp_error( $home_page_id ) ) {
+            update_post_meta( $home_page_id, '_wp_page_template', 'page-home.php' );
+        }
+    }
+
+    if ( $home_page_id && ! is_wp_error( $home_page_id ) ) {
+        update_option( 'show_on_front', 'page' );
+        update_option( 'page_on_front', $home_page_id );
+    }
+}
+add_action( 'after_switch_theme', 'oni_lana_set_default_static_homepage' );
+
+function oni_lana_front_page_template( $template ) {
+    if ( is_front_page() ) {
+        $home_template = locate_template( 'page-home.php' );
+        if ( $home_template ) {
+            return $home_template;
+        }
+    }
+
+    return $template;
+}
+add_filter( 'template_include', 'oni_lana_front_page_template', 99 );
+
 require_once ONI_LANA_DIR . '/inc/contact-validator.php';
 require_once ONI_LANA_DIR . '/inc/admissions.php';
 require_once ONI_LANA_DIR . '/inc/pwa.php';
@@ -48,7 +104,7 @@ function oni_lana_assets() {
     wp_enqueue_script( 'oni-lana-header-search', ONI_LANA_URI . '/assets/js/header-search.js', array(), ONI_LANA_VERSION, true );
 
     // Dedicated gallery assets are loaded only where gallery UI can appear.
-    if ( is_page_template( 'page-gallery.php' ) || is_front_page() || is_singular( 'post' ) ) {
+    if ( is_page_template( 'page-gallery.php' ) || is_page_template( 'page-home.php' ) || is_front_page() || is_singular( 'post' ) ) {
         wp_enqueue_style( 'oni-lana-gallery', ONI_LANA_URI . '/assets/css/gallery.css', array( 'oni-lana-main' ), ONI_LANA_VERSION );
         wp_enqueue_script( 'oni-lana-gallery', ONI_LANA_URI . '/assets/js/gallery.js', array(), ONI_LANA_VERSION, true );
     }
@@ -446,6 +502,7 @@ function oni_lana_customize( $wp_customize ) {
         'oni_lana_branding'=>array('School Branding',array(
             'ol_college_name'=>array('School Name','text',get_bloginfo('name')),
             'ol_school_tagline'=>array('School Tagline','text',get_bloginfo('description')),
+            'ol_school_affiliation'=>array('School Affiliation Details','text',''),
             'ol_primary_color'=>array('Primary Brand Color','color','#173f73'),
             'ol_secondary_color'=>array('Accent Brand Color','color','#d6a84f'),
         )),
@@ -468,12 +525,20 @@ function oni_lana_customize( $wp_customize ) {
             'ol_address'=>array('Address','textarea',''),'ol_contact_email'=>array('Contact Email','text',get_option('admin_email')),'ol_contact_phone'=>array('Contact Phone','text',''),'ol_map_embed'=>array('Google Maps Embed URL or iframe code','map_embed',''),'ol_youtube'=>array('YouTube URL','url',''),'ol_facebook'=>array('Facebook URL','url',''),'ol_instagram'=>array('Instagram URL','url','')
         )),
     );
+    $branding_priorities = array(
+        'ol_college_name'       => 10,
+        'ol_school_tagline'     => 15,
+        'ol_school_affiliation' => 20,
+        'ol_primary_color'      => 25,
+        'ol_secondary_color'    => 30,
+    );
     foreach($sections as $sid=>$data){
         $wp_customize->add_section($sid,array('title'=>$data[0],'panel'=>'oni_lana_home'));
         foreach($data[1] as $key=>$v){
             $sanitize=$v[1]==='url'?'esc_url_raw':($v[1]==='color'?'sanitize_hex_color':($v[1]==='map_embed'?'oni_lana_sanitize_map_embed':($v[1]==='textarea'?'wp_kses_post':($v[1]==='checkbox'?'rest_sanitize_boolean':'sanitize_text_field'))));
             $wp_customize->add_setting($key,array('default'=>$v[2],'sanitize_callback'=>$sanitize));
             $control=array('label'=>$v[0],'section'=>$sid,'type'=>($v[1]==='map_embed'?'textarea':$v[1]));
+            if(isset($branding_priorities[$key])) $control['priority']=$branding_priorities[$key];
             if($key==='ol_preloader_style') $control['choices']=array('spinner'=>'Spinner','dots'=>'Dots','bar'=>'Progress Bar');
             if($v[1]==='color'){
                 $wp_customize->add_control(new WP_Customize_Color_Control($wp_customize,$key,$control));
@@ -482,6 +547,14 @@ function oni_lana_customize( $wp_customize ) {
             }
         }
     }
+    foreach ( array( 'custom_logo' => 5, 'site_icon' => 35, 'blogname' => 40, 'blogdescription' => 45 ) as $core_control_id => $priority ) {
+        $core_control = $wp_customize->get_control( $core_control_id );
+        if ( $core_control ) {
+            $core_control->section  = 'oni_lana_branding';
+            $core_control->priority = $priority;
+        }
+    }
+    $wp_customize->remove_section( 'title_tagline' );
     $wp_customize->add_setting('ol_about_image',array('default'=>0,'sanitize_callback'=>'absint'));
     $wp_customize->add_control(new WP_Customize_Media_Control($wp_customize,'ol_about_image',array('label'=>'About Section Image','description'=>'Choose the image displayed beside the About section text.','section'=>'oni_lana_about','mime_type'=>'image')));
     $wp_customize->add_section('oni_lana_popup',array('title'=>'Homepage Popup','panel'=>'oni_lana_home'));

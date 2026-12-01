@@ -1,4 +1,30 @@
 document.addEventListener('DOMContentLoaded', function () {
+    var admissionPopup = document.getElementById('ol-admission-popup');
+    if (admissionPopup) {
+        document.body.classList.add('ol-popup-open');
+        var closeAdmissionPopup = function () {
+            if (admissionPopup.classList.contains('is-closed')) {
+                return;
+            }
+            admissionPopup.classList.add('is-closed');
+            document.body.classList.remove('ol-popup-open');
+            var firstInput = document.querySelector('.admission-form select[name="academic_year"]:not(:disabled)');
+            if (firstInput) {
+                firstInput.focus();
+            }
+        };
+
+        admissionPopup.querySelectorAll('[data-admission-popup-close]').forEach(function (el) {
+            el.addEventListener('click', closeAdmissionPopup);
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeAdmissionPopup();
+            }
+        });
+    }
+
     document.querySelectorAll('[data-admission-countdown]').forEach(function (countdown) {
         var target = Number(countdown.getAttribute('data-admission-countdown')) * 1000;
         if (!Number.isFinite(target) || target <= 0) {
@@ -121,6 +147,98 @@ document.addEventListener('DOMContentLoaded', function () {
         combination.disabled = options.length === 0;
     }
 
+    var docModal = document.getElementById('ol-admission-doc-modal');
+    var docModalTitle = document.getElementById('ol-admission-doc-title');
+    var docModalViewer = document.getElementById('ol-admission-doc-viewer');
+    var docModalNewTab = document.getElementById('ol-admission-doc-newtab');
+
+    function closeDocModal() {
+        if (!docModal || docModal.hidden) {
+            return;
+        }
+        docModal.classList.add('is-closed');
+        docModal.hidden = true;
+        if (docModalViewer) {
+            docModalViewer.replaceChildren();
+        }
+        if (!admissionPopup || admissionPopup.classList.contains('is-closed')) {
+            document.body.classList.remove('ol-popup-open');
+        }
+    }
+
+    function openDocModal(title, url, isPdf) {
+        if (!docModal || !docModalViewer) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+            return;
+        }
+        if (docModalTitle) {
+            docModalTitle.textContent = title || 'Document Preview';
+        }
+        if (docModalNewTab) {
+            docModalNewTab.href = url;
+        }
+        docModalViewer.replaceChildren();
+        if (isPdf) {
+            var frame = document.createElement('iframe');
+            frame.src = url;
+            frame.title = title || 'PDF Preview';
+            docModalViewer.appendChild(frame);
+        } else {
+            var img = document.createElement('img');
+            img.src = url;
+            img.alt = title || 'Document Preview';
+            docModalViewer.appendChild(img);
+        }
+        docModal.hidden = false;
+        docModal.classList.remove('is-closed');
+        document.body.classList.add('ol-popup-open');
+    }
+
+    if (docModal) {
+        docModal.querySelectorAll('[data-doc-modal-close]').forEach(function (el) {
+            el.addEventListener('click', closeDocModal);
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeDocModal();
+            }
+        });
+    }
+
+    function resetFilePreview(field) {
+        if (!field) {
+            return;
+        }
+        var input = field.querySelector('input[type="file"]');
+        if (input && input.dataset.previewUrl) {
+            URL.revokeObjectURL(input.dataset.previewUrl);
+            delete input.dataset.previewUrl;
+        }
+        var status = field.querySelector('.admission-file-status');
+        if (status) {
+            status.textContent = 'No file selected';
+            status.classList.remove('is-selected');
+        }
+        var viewBtn = field.querySelector('.admission-view-btn');
+        if (viewBtn) {
+            viewBtn.hidden = true;
+            viewBtn.onclick = null;
+        }
+        var deleteBtn = field.querySelector('.admission-delete-btn');
+        if (deleteBtn) {
+            deleteBtn.hidden = true;
+            deleteBtn.onclick = null;
+        }
+        var mediaBox = field.querySelector('.admission-media-preview');
+        if (mediaBox) {
+            mediaBox.replaceChildren();
+            var placeholder = document.createElement('span');
+            placeholder.className = 'admission-preview-placeholder';
+            placeholder.textContent = mediaBox.getAttribute('data-placeholder') || 'Preview';
+            mediaBox.appendChild(placeholder);
+        }
+    }
+
     function setConditionalFile(field, required) {
         var input = field.querySelector('input[type="file"]');
         field.hidden = !required;
@@ -128,6 +246,7 @@ document.addEventListener('DOMContentLoaded', function () {
         input.required = required;
         if (!required) {
             input.value = '';
+            resetFilePreview(field);
         }
     }
 
@@ -136,8 +255,55 @@ document.addEventListener('DOMContentLoaded', function () {
     cgpa.addEventListener('input', updateAcademicRequirements);
     document.querySelectorAll('.admission-form input[type="file"]').forEach(function (input) {
         input.addEventListener('change', function () {
+            var field = input.closest('.admission-upload-card');
             var file = input.files && input.files[0];
             input.setCustomValidity(file && file.size > 200 * 1024 ? 'Each file must be 200 KB or smaller.' : '');
+
+            resetFilePreview(field);
+            if (!file || !field) {
+                return;
+            }
+
+            var objectUrl = URL.createObjectURL(file);
+            input.dataset.previewUrl = objectUrl;
+
+            var status = field.querySelector('.admission-file-status');
+            if (status) {
+                var sizeKb = Math.max(1, Math.round(file.size / 1024));
+                status.textContent = file.name + ' (' + sizeKb + ' KB)';
+                status.classList.add('is-selected');
+            }
+
+            var labelEl = field.querySelector('label');
+            var docTitle = labelEl ? labelEl.textContent.trim() : file.name;
+            var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+
+            var mediaBox = field.querySelector('.admission-media-preview');
+            if (mediaBox && !isPdf) {
+                mediaBox.replaceChildren();
+                var previewImg = document.createElement('img');
+                previewImg.src = objectUrl;
+                previewImg.alt = docTitle;
+                mediaBox.appendChild(previewImg);
+            }
+
+            var viewBtn = field.querySelector('.admission-view-btn');
+            if (viewBtn) {
+                viewBtn.hidden = false;
+                viewBtn.onclick = function () {
+                    openDocModal(docTitle, objectUrl, isPdf);
+                };
+            }
+
+            var deleteBtn = field.querySelector('.admission-delete-btn');
+            if (deleteBtn) {
+                deleteBtn.hidden = false;
+                deleteBtn.onclick = function () {
+                    input.value = '';
+                    input.setCustomValidity('');
+                    resetFilePreview(field);
+                };
+            }
         });
     });
     stream.addEventListener('change', updateCombinations);

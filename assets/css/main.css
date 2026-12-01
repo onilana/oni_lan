@@ -398,6 +398,11 @@ header.site-header.is-hidden {
     display: block;
     color: var(--muted);
     font-size: .72rem;}
+.site-affiliation {
+    display: block;
+    color: var(--muted);
+    font-size: .72rem;
+    line-height: 1.35;}
 .primary-nav {
     min-width: 0;}
 .primary-nav > ul {
@@ -2103,7 +2108,8 @@ body.preloader-active {
 /* Header */
     .header-inner { min-height: 84px;}
     .custom-logo { max-width: 62vw; max-height: 68px;}
-    .site-tagline { display: none;}
+    .site-tagline,
+    .site-affiliation { display: none;}
 /* Sections */
     .section {  padding-block: 64px; }
     .section-meta { font-size: .92rem; letter-spacing: .13em;}
@@ -2202,7 +2208,94 @@ body.preloader-active {
 	.stats-section { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* ==========================================================================
-   30. REDUCED MOTION / ACCESSIBILITY
+   30. STANDARD MOBILE — <= 480px
+   ========================================================================== */
+@media (max-width: 480px) {
+    :root { --page-gutter: 16px; }
+    body { font-size: .95rem; line-height: 1.62; }
+/* Header & Top bar */
+    .header-inner { min-height: 70px; gap: 10px; }
+    .custom-logo { max-width: 140px; max-height: 52px; }
+    .site-title { font-size: 1.02rem; }
+    .announcement-label { padding-inline: 10px; padding-left: 34px; font-size: .7rem; }
+    .announcement-track { width: calc(100vw - 120px); max-width: calc(100vw - 120px); margin-left: 6px; font-size: .84rem; }
+/* Hero & Notice */
+    .slide { min-height: 400px; height: 58dvh; }
+    .slide h1 { font-size: 1.9rem; line-height: 1.2; }
+    .slide-copy > div { font-size: .9rem; }
+    .notice-board { margin: 0; padding: 20px 16px; }
+    .notice-head h2 { font-size: 1.35rem; }
+    .notice-row { gap: 12px; }
+/* Typography & Sections */
+    .section { padding-block: 44px; }
+    .section-heading { margin-bottom: 24px; }
+    .section-heading h2, .page-header h1 { font-size: 1.5rem; line-height: 1.25; }
+    .section-meta, .eyebrow { font-size: .8rem; letter-spacing: .1em; }
+    .button { padding: 10px 18px; font-size: .92rem; min-height: 42px; }
+/* Cards & Grids */
+    .stat-item { padding: 20px 12px; }
+    .stat-item strong { font-size: 1.5rem; }
+    .stat-item span { font-size: .82rem; }
+    .event-card { gap: 12px; padding: 14px; }
+    .event-date { flex-basis: 54px; width: 54px; height: 54px; font-size: .85rem; }
+    .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+/* Page gutters & single/archive/404 */
+    .search-page, .error-404-page, .archive-page, .content-with-sidebar, .content-layout, .gallery-page, .contact-page, .admission-page { padding-left: 16px; padding-right: 16px; }
+    .content-with-sidebar, .content-layout { padding-top: 36px; padding-bottom: 44px; }
+    .breadcrumbs { display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: .82rem; }
+    .single-post .page-header h1 { font-size: 1.5rem; line-height: 1.25; }
+    .post-card-body { padding: 18px 16px; }
+    .post-card-body h2 { font-size: 1.18rem; line-height: 1.3; }
+    .entry-content { font-size: .95rem; }
+    .entry-content h2 { font-size: 1.3rem; }
+    .entry-content h3 { font-size: 1.12rem; }
+    .entry-content table { display: block; max-width: 100%; overflow-x: auto; }
+    .post-share-buttons { flex-wrap: wrap; gap: 8px; }
+    .error-404-card h1 { font-size: 2.6rem; }
+/* Popup */
+    .home-popup-card { width: 94%; max-height: 82dvh; }
+    .home-popup-body { padding: 22px 18px; }
+    .home-popup-body h2 { font-size: 1.15rem; }
+}
+/* ==========================================================================
+   31. SMALL / NON-STANDARD MOBILE — <= 375px
+   ========================================================================== */
+@media (max-width: 375px) {
+    :root { --page-gutter: 12px; }
+    body { font-size: .9rem; line-height: 1.58; }
+/* Header & Top bar */
+    .header-inner { min-height: 64px; gap: 8px; }
+    .custom-logo { max-width: 112px; max-height: 44px; }
+    .site-title { font-size: .94rem; }
+    .topbar-contact { font-size: .78rem; gap: 6px 10px; flex-wrap: wrap; }
+    .announcement-label { padding-inline: 8px; padding-left: 28px; font-size: .66rem; }
+    .announcement-track { width: calc(100vw - 102px); max-width: calc(100vw - 102px); font-size: .8rem; }
+/* Hero */
+    .slide { min-height: 340px; height: 52dvh; }
+    .slide h1 { font-size: 1.55rem; line-height: 1.18; }
+    .slide-copy > div { font-size: .86rem; }
+/* Typography & Sections */
+    .section { padding-block: 36px; }
+    .section-heading h2, .page-header h1 { font-size: 1.32rem; }
+    .section-meta, .eyebrow { font-size: .75rem; }
+    .button { padding: 9px 16px; font-size: .88rem; }
+/* Grids */
+    .stats-grid, .stats-section { grid-template-columns: 1fr; }
+    .stat-item { border-right: 0 !important; border-bottom: 1px solid rgba(255, 255, 255, .16); }
+    .stat-item:last-child { border-bottom: 0; }
+    .front-gallery-carousel { padding-inline: 28px; }
+    .front-gallery-card { flex-basis: 100%; width: 100%; }
+    .gallery-album-photos { grid-template-columns: 1fr; }
+    .search-page, .error-404-page, .archive-page, .content-with-sidebar, .content-layout, .gallery-page, .contact-page, .admission-page { padding-left: 12px; padding-right: 12px; }
+    .single-post .page-header h1 { font-size: 1.32rem; }
+    .post-card-body { padding: 14px; }
+    .post-card-body h2 { font-size: 1.08rem; }
+    .entry-content { font-size: .9rem; }
+    .error-404-card { padding: 28px 14px; }
+    .error-404-card h1 { font-size: 2.2rem; }
+}
+/* ==========================================================================
+   32. REDUCED MOTION / ACCESSIBILITY
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
     html {scroll-behavior: auto;}

@@ -322,9 +322,31 @@ body.login #login .privacy-policy-page-link a:hover {
 	}
 }
 
-@media (max-width: 380px) {
+@media (max-width: 480px) {
+	body.login {
+		padding: 16px 12px;
+	}
+
 	body.login #login {
-		padding-right: 20px;
-		padding-left: 20px;
+		width: calc(100vw - 24px);
+		padding: 24px 20px 26px;
+		border-radius: 22px;
+	}
+
+	body.login #login input[type="text"],
+	body.login #login input[type="password"] {
+		font-size: 16px;
+	}
+}
+
+@media (max-width: 375px) {
+	body.login #login {
+		width: calc(100vw - 16px);
+		padding: 20px 14px 22px;
+		border-radius: 18px;
+	}
+
+	.oni-login-heading h2 {
+		font-size: 1.25rem;
 	}
 }

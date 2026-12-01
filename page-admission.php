@@ -3,7 +3,33 @@
 get_header();
 ?>
 <section class="container section admission-page">
-    <div class="section-heading"><div class="section-meta">Join us</div><h1><?php the_title(); ?></h1></div>
+    <?php
+    $institute_name        = trim( (string) get_theme_mod( 'ol_college_name', get_bloginfo( 'name' ) ) );
+    $institute_tagline     = trim( (string) get_theme_mod( 'ol_school_tagline', get_bloginfo( 'description' ) ) );
+    $institute_affiliation = trim( (string) get_theme_mod( 'ol_school_affiliation', '' ) );
+    $institute_address     = trim( (string) get_theme_mod( 'ol_address', '' ) );
+    ?>
+    <?php if ( $institute_name || $institute_tagline || $institute_affiliation || $institute_address ) : ?>
+        <header class="admission-institute-header" aria-label="<?php esc_attr_e( 'Institute details', 'oni-lana' ); ?>">
+            <?php if ( has_custom_logo() ) : ?>
+                <div class="admission-institute-logo"><?php the_custom_logo(); ?></div>
+            <?php endif; ?>
+            <div class="admission-institute-meta">
+                <?php if ( $institute_name ) : ?>
+                    <h1 class="admission-institute-name"><?php echo esc_html( $institute_name ); ?></h1>
+                <?php endif; ?>
+                <?php if ( $institute_tagline ) : ?>
+                    <p class="admission-institute-tagline"><?php echo esc_html( $institute_tagline ); ?></p>
+                <?php endif; ?>
+                <?php if ( $institute_affiliation ) : ?>
+                    <p class="admission-institute-affiliation"><?php echo esc_html( $institute_affiliation ); ?></p>
+                <?php endif; ?>
+                <?php if ( $institute_address ) : ?>
+                    <p class="admission-institute-address"><?php echo nl2br( esc_html( $institute_address ) ); ?></p>
+                <?php endif; ?>
+            </div>
+        </header>
+    <?php endif; ?>
     <div class="entry-content"><?php while (have_posts()): the_post(); the_content(); endwhile; ?></div>
     <?php
     $admission_status = isset($_GET['admission_status']) && is_scalar($_GET['admission_status']) ? sanitize_key(wp_unslash($_GET['admission_status'])) : '';
@@ -42,7 +68,6 @@ get_header();
     <?php elseif ('error' === $admission_status) : ?>
         <p class="admission-notice admission-notice-error" role="alert">Your application could not be submitted. Please check all required fields and documents, then try again.</p>
     <?php else : ?>
-        <p class="admission-notice" role="status">Fields marked required must be completed. Upload PDF or JPEG scans up to 200 KB each. Passport photograph and signature must be JPEG images to appear on your application PDF. Your application and documents are encrypted and accessible only to authorized admissions staff.</p>
         <?php if ( isset( $admission_countdowns['closing'] ) ) : ?>
             <p class="admission-notice admission-countdown-notice" role="status">
                 Online applications for <?php echo esc_html( $admission_countdowns['closing']['label'] ); ?> close in
@@ -134,13 +159,15 @@ get_header();
                 <label class="admission-field">Parent Mobile Number
                     <input type="tel" name="parent_mobile" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="[0-9]{10}" required>
                 </label>
-                <label class="admission-field">Email Address
-                    <input type="email" name="email" inputmode="email" autocomplete="email" maxlength="160" required>
-                    <span class="field-help">Enter a valid email address, such as name@example.com.</span>
-                </label>
-                <label class="admission-field admission-field-full">Permanent Residential Address
-                    <textarea name="permanent_address" rows="3" maxlength="300" autocomplete="street-address" required></textarea>
-                </label>
+                <div class="admission-field-pair">
+                    <label class="admission-field">Email Address
+                        <input type="email" name="email" inputmode="email" autocomplete="email" maxlength="160" required>
+                        <span class="field-help">Enter a valid email address, such as name@example.com.</span>
+                    </label>
+                    <label class="admission-field">Permanent Residential Address
+                        <textarea name="permanent_address" rows="2" maxlength="300" autocomplete="street-address" required></textarea>
+                    </label>
+                </div>
             </div>
         </fieldset>
 
@@ -159,12 +186,14 @@ get_header();
                 <label class="admission-field">Year of Passing
                     <input type="number" name="passing_year" min="1990" max="<?php echo esc_attr(wp_date('Y')); ?>" required>
                 </label>
-                <label class="admission-field">Last Attended School Name
-                    <input type="text" name="last_school_name" maxlength="200" required>
-                </label>
-                <label class="admission-field admission-field-full">Last Attended School Address
-                    <textarea name="last_school_address" rows="3" maxlength="300" required></textarea>
-                </label>
+                <div class="admission-field-pair">
+                    <label class="admission-field">Last Attended School Name
+                        <input type="text" name="last_school_name" maxlength="200" required>
+                    </label>
+                    <label class="admission-field">Last Attended School Address
+                        <textarea name="last_school_address" rows="2" maxlength="300" required></textarea>
+                    </label>
+                </div>
                 <label class="admission-field">Total Marks
                     <input type="number" name="total_marks" id="admission-total-marks" min="0.01" step="any">
                 </label>
@@ -217,42 +246,143 @@ get_header();
         </fieldset>
 
         <fieldset class="admission-section">
-            <legend>5. Document Uploads <span class="field-help">(Scanned copies in PDF or JPEG)</span> <span class="required-note">Required where applicable</span></legend>
+            <legend>5. Document Uploads <span class="field-help">(Scanned copies in PDF or JPEG, max 200 KB each)</span> <span class="required-note">Required where applicable</span></legend>
             <div class="admission-fields admission-upload-fields">
-                <label class="admission-field">Class 10 Mark Sheet
-                    <input type="file" name="class_10_marksheet" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" required>
-                </label>
-                <label class="admission-field">Class 10 Provisional Certificate
-                    <input type="file" name="class_10_provisional" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" required>
-                </label>
-                <label class="admission-field">School Leaving / Transfer Certificate (TC)
-                    <input type="file" name="transfer_certificate" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" required>
-                </label>
-                <label class="admission-field">Are you applying from another board?
+                <div class="admission-field admission-upload-card">
+                    <label for="admission-file-marksheet">Class 10 Mark Sheet</label>
+                    <input id="admission-file-marksheet" type="file" name="class_10_marksheet" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" required>
+                    <div class="admission-upload-meta">
+                        <span class="admission-file-status">No file selected</span>
+                        <div class="admission-upload-actions">
+                            <button type="button" class="admission-view-btn" hidden>View</button>
+                            <button type="button" class="admission-delete-btn" hidden>Delete</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="admission-field admission-upload-card">
+                    <label for="admission-file-provisional">Class 10 Provisional Certificate</label>
+                    <input id="admission-file-provisional" type="file" name="class_10_provisional" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" required>
+                    <div class="admission-upload-meta">
+                        <span class="admission-file-status">No file selected</span>
+                        <div class="admission-upload-actions">
+                            <button type="button" class="admission-view-btn" hidden>View</button>
+                            <button type="button" class="admission-delete-btn" hidden>Delete</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="admission-field admission-upload-card">
+                    <label for="admission-file-tc">School Leaving / Transfer Certificate (TC)</label>
+                    <input id="admission-file-tc" type="file" name="transfer_certificate" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" required>
+                    <div class="admission-upload-meta">
+                        <span class="admission-file-status">No file selected</span>
+                        <div class="admission-upload-actions">
+                            <button type="button" class="admission-view-btn" hidden>View</button>
+                            <button type="button" class="admission-delete-btn" hidden>Delete</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="admission-field admission-upload-card">
+                    <label for="admission-other-board">Are you applying from another board?</label>
                     <select name="other_board" id="admission-other-board" required>
                         <option value="">Select an option</option>
                         <option value="no">No</option>
                         <option value="yes">Yes</option>
                     </select>
-                </label>
-                <label class="admission-field" id="admission-migration-field" hidden>Migration Certificate
-                    <input type="file" name="migration_certificate" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" disabled>
+                </div>
+                <div class="admission-field admission-upload-card" id="admission-migration-field" hidden>
+                    <label for="admission-file-migration">Migration Certificate</label>
+                    <input id="admission-file-migration" type="file" name="migration_certificate" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" disabled>
                     <span class="field-help">Required if applying from another board.</span>
-                </label>
-                <label class="admission-field" id="admission-category-certificate-field" hidden>Category / Disability Certificate
-                    <input type="file" name="category_certificate" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" disabled>
+                    <div class="admission-upload-meta">
+                        <span class="admission-file-status">No file selected</span>
+                        <div class="admission-upload-actions">
+                            <button type="button" class="admission-view-btn" hidden>View</button>
+                            <button type="button" class="admission-delete-btn" hidden>Delete</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="admission-field admission-upload-card" id="admission-category-certificate-field" hidden>
+                    <label for="admission-file-category">Category / Disability Certificate</label>
+                    <input id="admission-file-category" type="file" name="category_certificate" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" disabled>
                     <span class="field-help">Required when claiming a reservation category.</span>
-                </label>
-                <label class="admission-field">Passport-size Photograph
-                    <input type="file" name="student_photograph" accept=".jpg,.jpeg,image/jpeg" required>
-                </label>
-                <label class="admission-field">Student / Parent Signature
-                    <input type="file" name="student_parent_signature" accept=".jpg,.jpeg,image/jpeg" required>
-                </label>
+                    <div class="admission-upload-meta">
+                        <span class="admission-file-status">No file selected</span>
+                        <div class="admission-upload-actions">
+                            <button type="button" class="admission-view-btn" hidden>View</button>
+                            <button type="button" class="admission-delete-btn" hidden>Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admission-identity-uploads">
+                <div class="admission-field admission-upload-card admission-media-card">
+                    <label for="admission-file-photo">Passport-size Photograph <span class="field-help">(JPEG only)</span></label>
+                    <div class="admission-media-preview admission-photo-preview" data-placeholder="Passport Photo Preview">
+                        <span class="admission-preview-placeholder">Passport Photo Preview</span>
+                    </div>
+                    <input id="admission-file-photo" type="file" name="student_photograph" accept=".jpg,.jpeg,image/jpeg" required>
+                    <div class="admission-upload-meta">
+                        <span class="admission-file-status">No file selected</span>
+                        <div class="admission-upload-actions">
+                            <button type="button" class="admission-view-btn" hidden>View</button>
+                            <button type="button" class="admission-delete-btn" hidden>Delete</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="admission-field admission-upload-card admission-media-card">
+                    <label for="admission-file-signature">Student / Parent Signature <span class="field-help">(JPEG only)</span></label>
+                    <div class="admission-media-preview admission-signature-preview" data-placeholder="Signature Preview">
+                        <span class="admission-preview-placeholder">Signature Preview</span>
+                    </div>
+                    <input id="admission-file-signature" type="file" name="student_parent_signature" accept=".jpg,.jpeg,image/jpeg" required>
+                    <div class="admission-upload-meta">
+                        <span class="admission-file-status">No file selected</span>
+                        <div class="admission-upload-actions">
+                            <button type="button" class="admission-view-btn" hidden>View</button>
+                            <button type="button" class="admission-delete-btn" hidden>Delete</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </fieldset>
-        <button class="button admission-submit" type="submit" <?php disabled( ! $admission_ready ); ?>><?php echo $admission_ready ? 'Submit Application' : 'Online submission unavailable'; ?></button>
+        <div class="admission-submit-row">
+            <button class="button admission-submit" type="submit" <?php disabled( ! $admission_ready ); ?>><?php echo $admission_ready ? 'Submit Application' : 'Online submission unavailable'; ?></button>
+        </div>
     </form>
+    <div id="ol-admission-doc-modal" class="admission-popup is-closed" role="dialog" aria-modal="true" aria-labelledby="ol-admission-doc-title" hidden>
+        <div class="admission-popup-backdrop" data-doc-modal-close></div>
+        <div class="admission-popup-card admission-doc-modal-card">
+            <button class="admission-popup-close" type="button" aria-label="<?php esc_attr_e( 'Close document preview', 'oni-lana' ); ?>" data-doc-modal-close>&times;</button>
+            <div class="admission-doc-modal-header">
+                <h2 id="ol-admission-doc-title"><?php esc_html_e( 'Document Preview', 'oni-lana' ); ?></h2>
+                <a id="ol-admission-doc-newtab" class="admission-doc-newtab" href="#" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open in New Tab', 'oni-lana' ); ?></a>
+            </div>
+            <div id="ol-admission-doc-viewer" class="admission-doc-viewer"></div>
+        </div>
+    </div>
+    <?php if ( '' === $admission_status ) : ?>
+        <div id="ol-admission-popup" class="admission-popup" role="dialog" aria-modal="true" aria-labelledby="ol-admission-popup-title">
+            <div class="admission-popup-backdrop" data-admission-popup-close></div>
+            <div class="admission-popup-card">
+                <button class="admission-popup-close" type="button" aria-label="<?php esc_attr_e( 'Close instructions', 'oni-lana' ); ?>" data-admission-popup-close>&times;</button>
+                <div class="admission-popup-body">
+                    <span class="eyebrow"><?php esc_html_e( 'Before You Begin', 'oni-lana' ); ?></span>
+                    <h2 id="ol-admission-popup-title"><?php esc_html_e( 'Admission Instructions', 'oni-lana' ); ?></h2>
+                    <ul class="admission-popup-list">
+                        <li><?php esc_html_e( 'Fill in all required fields accurately. Enter your Full Name exactly as shown on your Class 10 mark sheet.', 'oni-lana' ); ?></li>
+                        <li><?php esc_html_e( 'Prepare scanned copies of required documents in PDF or JPEG format (maximum 200 KB per file).', 'oni-lana' ); ?></li>
+                        <li><?php esc_html_e( 'Passport-size photograph and Student / Parent signature must be JPEG images so they appear on your application PDF.', 'oni-lana' ); ?></li>
+                        <li><?php esc_html_e( 'Keep Migration Certificate (if applying from another board) and Category / Disability Certificate ready where applicable.', 'oni-lana' ); ?></li>
+                        <li><?php esc_html_e( 'Review all details carefully before submitting. Submitted applications and documents are encrypted for authorized admissions staff only.', 'oni-lana' ); ?></li>
+                    </ul>
+                    <div class="admission-popup-actions">
+                        <button type="button" class="button admission-popup-apply" data-admission-popup-close><?php esc_html_e( 'Apply', 'oni-lana' ); ?></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
     <?php endif; ?>
 </section>
 <?php get_footer(); ?>

@@ -2,6 +2,65 @@
     margin-bottom: 12px;
 }
 
+.admission-institute-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 24px 28px;
+    margin: 0 0 22px;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 32, 51, .06);
+}
+
+.admission-institute-logo {
+    flex-shrink: 0;
+}
+
+.admission-institute-logo img {
+    display: block;
+    max-height: 82px;
+    width: auto;
+}
+
+.admission-institute-meta {
+    min-width: 0;
+    text-align: center;
+}
+
+.admission-institute-name {
+    margin: 0 0 5px;
+    color: var(--primary);
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -.01em;
+}
+
+.admission-institute-tagline {
+    margin: 0 0 4px;
+    color: var(--dark);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.admission-institute-affiliation {
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: .92rem;
+    font-weight: 500;
+}
+
+.admission-institute-address {
+    margin: 0;
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
 .admission-notice {
     padding: 10px 14px;
     margin: 0 0 14px;
@@ -39,23 +98,22 @@
 
 .admission-form {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: 1fr;
+    gap: 18px;
 }
 
 .admission-section {
     min-width: 0;
-    padding: 14px;
+    padding: 20px 22px;
     margin: 0;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(16, 32, 51, .04);
 }
 
-.admission-section:first-of-type {
-    grid-column: 1 / -1;
-}
-
-.admission-section:first-of-type .admission-fields {
+.admission-section:nth-of-type(1) .admission-fields,
+.admission-section:nth-of-type(2) .admission-fields {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -88,6 +146,14 @@
 
 .admission-field-full {
     grid-column: 1 / -1;
+}
+
+.admission-field-pair {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 9px 12px;
+    align-items: start;
 }
 
 .field-help {
@@ -133,37 +199,424 @@
     background: var(--bg);
 }
 
+.admission-submit-row {
+    display: flex;
+    justify-content: center;
+    padding-top: 6px;
+}
+
 .admission-submit {
-    justify-self: start;
-    grid-column: 1 / -1;
+    min-width: 220px;
+}
+
+.admission-upload-card {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+}
+
+.admission-upload-card label {
+    display: block;
+    font-weight: 700;
+}
+
+.admission-upload-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.admission-file-status {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 500;
+}
+
+.admission-file-status.is-selected {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.admission-upload-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.admission-view-btn,
+.admission-delete-btn {
+    flex-shrink: 0;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: #fff;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admission-view-btn {
+    border: 1px solid var(--primary);
+    color: var(--primary);
+}
+
+.admission-view-btn:hover,
+.admission-view-btn:focus-visible {
+    background: var(--primary);
+    color: #fff;
+}
+
+.admission-delete-btn {
+    border: 1px solid #b42318;
+    color: #b42318;
+}
+
+.admission-delete-btn:hover,
+.admission-delete-btn:focus-visible {
+    background: #b42318;
+    color: #fff;
+}
+
+.admission-identity-uploads {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.admission-media-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 8px;
+    border: 1.5px dashed var(--border);
+    border-radius: 8px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.admission-photo-preview {
+    width: 128px;
+    height: 156px;
+}
+
+.admission-signature-preview {
+    width: 100%;
+    max-width: 260px;
+    height: 92px;
+}
+
+.admission-media-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.admission-preview-placeholder {
+    padding: 8px;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+.admission-doc-modal-card {
+    width: min(860px, 100%);
+    padding: 20px 22px 22px;
+}
+
+.admission-doc-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-right: 40px;
+    margin-bottom: 14px;
+}
+
+.admission-doc-modal-header h2 {
+    margin: 0;
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+.admission-doc-newtab {
+    color: var(--primary);
+    font-size: .88rem;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.admission-doc-viewer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 360px;
+    max-height: 70dvh;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    overflow: auto;
+}
+
+.admission-doc-viewer img {
+    display: block;
+    max-width: 100%;
+    max-height: 68dvh;
+    object-fit: contain;
+}
+
+.admission-doc-viewer iframe {
+    width: 100%;
+    height: 68dvh;
+    border: 0;
 }
 
 .admission-download-form {
     margin: 0 0 18px;
 }
 
+.admission-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.admission-popup.is-closed {
+    display: none;
+}
+
+.admission-popup-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 32, 51, .68);
+    backdrop-filter: blur(4px);
+}
+
+.admission-popup-card {
+    position: relative;
+    z-index: 1;
+    width: min(640px, 100%);
+    max-height: 90dvh;
+    overflow: auto;
+    border-radius: 14px;
+    border-top: 4px solid var(--primary);
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
+}
+
+.admission-popup-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--dark);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.admission-popup-body {
+    padding: 28px 28px 24px;
+}
+
+.admission-popup-body h2 {
+    margin: 6px 0 14px;
+    color: var(--primary);
+    font-size: 1.45rem;
+}
+
+.admission-popup-list {
+    margin: 0 0 22px;
+    padding-left: 20px;
+    color: var(--dark);
+    line-height: 1.6;
+}
+
+.admission-popup-list li + li {
+    margin-top: 8px;
+}
+
+.admission-popup-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.admission-popup-apply {
+    min-width: 160px;
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .admission-section:nth-of-type(1) .admission-fields,
+    .admission-section:nth-of-type(2) .admission-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 600px) {
+    .admission-institute-header {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 16px;
+    }
+
+    .admission-institute-name {
+        font-size: 1.28rem;
+    }
+
     .admission-form {
         grid-template-columns: 1fr;
     }
 
-    .admission-section:first-of-type {
-        grid-column: auto;
-    }
-
     .admission-section {
-        padding: 12px;
+        padding: 14px;
     }
 
-    .admission-fields {
-        grid-template-columns: 1fr;
-    }
-
-    .admission-section:first-of-type .admission-fields {
+    .admission-fields,
+    .admission-section:nth-of-type(1) .admission-fields,
+    .admission-section:nth-of-type(2) .admission-fields,
+    .admission-field-pair,
+    .admission-identity-uploads {
         grid-template-columns: 1fr;
     }
 
     .admission-field-full {
         grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .admission-institute-header {
+        padding: 16px 14px;
+        gap: 10px;
+    }
+
+    .admission-institute-logo img {
+        max-height: 64px;
+    }
+
+    .admission-institute-name {
+        font-size: 1.15rem;
+    }
+
+    .admission-institute-tagline {
+        font-size: .88rem;
+    }
+
+    .admission-institute-affiliation,
+    .admission-institute-address {
+        font-size: .82rem;
+    }
+
+    .admission-section {
+        padding: 14px 12px;
+        border-radius: 10px;
+    }
+
+    .admission-section legend {
+        font-size: .95rem;
+        padding: 0 6px;
+    }
+
+    .admission-field {
+        font-size: .9rem;
+    }
+
+    .admission-field input,
+    .admission-field select,
+    .admission-field textarea {
+        font-size: 16px;
+        min-height: 40px;
+    }
+
+    .admission-upload-meta {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .admission-submit {
+        width: 100%;
+    }
+
+    .admission-popup {
+        padding: 12px;
+    }
+
+    .admission-popup-body {
+        padding: 22px 16px 18px;
+    }
+
+    .admission-popup-body h2 {
+        font-size: 1.2rem;
+    }
+
+    .admission-popup-list {
+        font-size: .9rem;
+        padding-left: 18px;
+    }
+}
+
+@media (max-width: 375px) {
+    .admission-institute-header {
+        padding: 14px 12px;
+    }
+
+    .admission-institute-name {
+        font-size: 1.05rem;
+    }
+
+    .admission-institute-tagline {
+        font-size: .82rem;
+    }
+
+    .admission-section {
+        padding: 12px 10px;
+    }
+
+    .admission-section legend {
+        font-size: .88rem;
+    }
+
+    .admission-photo-preview {
+        width: 110px;
+        height: 134px;
+    }
+
+    .admission-upload-card {
+        padding: 10px;
+    }
+
+    .admission-view-btn,
+    .admission-delete-btn {
+        padding: 4px 10px;
+        font-size: .75rem;
+    }
+
+    .admission-doc-modal-card {
+        padding: 14px 12px;
+    }
+
+    .admission-doc-modal-header h2 {
+        font-size: 1rem;
     }
 }

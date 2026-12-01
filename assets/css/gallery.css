@@ -326,6 +326,18 @@
     .gallery-lightbox-next { right: 0.5rem; }
 }
 
+@media (max-width: 480px) {
+    .home-gallery-slide { flex: 0 0 88%; }
+    .gallery-album-cover { min-height: 15rem; }
+    .gallery-lightbox { padding: 3.5rem .75rem; }
+}
+
+@media (max-width: 375px) {
+    .gallery-grid { grid-template-columns: 1fr; }
+    .home-gallery-slide { flex: 0 0 94%; }
+    .gallery-album-cover { min-height: 13rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .home-gallery-track,
     .gallery-album-cover img { transition: none; }

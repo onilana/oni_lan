@@ -1,7 +1,5 @@
 <?php
-/**
- * Front Page.
- */
+/* Template Name: Home */
 get_header();
 ?>
 
@@ -54,6 +52,20 @@ get_header();
 <div class="home-main-sections<?php echo (get_theme_mod('ol_home_sidebar_enabled', false) && is_active_sidebar('sidebar-1')) ? ' has-home-sidebar' : ''; ?>">
     <div class="home-body-content">
         <?php
+        if (is_page() && have_posts()):
+            while (have_posts()): the_post();
+                if (trim(get_the_content()) !== ''):
+                    ?>
+                    <section class="section page-home-content">
+                        <div class="container">
+                            <div class="entry-content"><?php the_content(); ?></div>
+                        </div>
+                    </section>
+                    <?php
+                endif;
+            endwhile;
+        endif;
+
         get_template_part('template-parts/content-about');
         get_template_part('template-parts/content-programmes');
         get_template_part('template-parts/content-stats');
