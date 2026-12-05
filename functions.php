@@ -104,7 +104,7 @@ function oni_lana_assets() {
     wp_enqueue_script( 'oni-lana-header-search', ONI_LANA_URI . '/assets/js/header-search.js', array(), ONI_LANA_VERSION, true );
 
     // Dedicated gallery assets are loaded only where gallery UI can appear.
-    if ( is_page_template( 'page-gallery.php' ) || is_page_template( 'page-home.php' ) || is_front_page() || is_singular( 'post' ) ) {
+    if ( is_page_template( 'page-gallery.php' ) || is_page_template( 'page-home.php' ) || is_front_page() || is_singular( array( 'post', 'ol_notice' ) ) ) {
         wp_enqueue_style( 'oni-lana-gallery', ONI_LANA_URI . '/assets/css/gallery.css', array( 'oni-lana-main' ), ONI_LANA_VERSION );
         wp_enqueue_script( 'oni-lana-gallery', ONI_LANA_URI . '/assets/js/gallery.js', array(), ONI_LANA_VERSION, true );
     }
@@ -169,6 +169,37 @@ function oni_lana_get_gallery_page_url() {
     ) );
 
     return $pages ? get_permalink( $pages[0] ) : home_url( '/gallery/' );
+}
+
+/**
+ * Find the published page using the Notice Board template.
+ */
+function oni_lana_get_notice_board_page_url() {
+    $pages = get_posts( array(
+        'post_type'      => 'page',
+        'post_status'    => 'publish',
+        'posts_per_page' => 1,
+        'meta_key'       => '_wp_page_template',
+        'meta_value'     => 'page-notice-board.php',
+        'no_found_rows'  => true,
+    ) );
+
+    return $pages ? get_permalink( $pages[0] ) : home_url( '/notice-board/' );
+}
+
+/**
+ * Return ordered attachment IDs for a Notice post (PDF, images, DOCX).
+ */
+function oni_lana_get_notice_attachment_ids( $post_id ) {
+    $raw_ids = get_post_meta( $post_id, '_ol_notice_attachments', true );
+    $ids     = array_filter( array_map( 'absint', preg_split( '/[,\s]+/', (string) $raw_ids ) ) );
+
+    $pdf_id = absint( get_post_meta( $post_id, '_ol_pdf_id', true ) );
+    if ( $pdf_id ) {
+        $ids[] = $pdf_id;
+    }
+
+    return array_values( array_unique( $ids ) );
 }
 
 function oni_lana_widgets() {
@@ -340,9 +371,24 @@ function oni_lana_register_cpts() {
     ) );
 
     register_post_type( 'ol_notice', array(
-        'labels'=>array('name'=>__('Notice Board','oni-lana'),'singular_name'=>__('Notice','oni-lana'),'add_new_item'=>__('Add New Notice','oni-lana')),
-        'public'=>false,'show_ui'=>true,'menu_icon'=>'dashicons-megaphone','supports'=>array('title','editor','page-attributes'),'show_in_rest'=>true,
+        'labels'       => array(
+            'name'          => __( 'Notice Board', 'oni-lana' ),
+            'singular_name' => __( 'Notice', 'oni-lana' ),
+            'add_new_item'  => __( 'Add New Notice', 'oni-lana' ),
+            'edit_item'     => __( 'Edit Notice', 'oni-lana' ),
+        ),
+        'public'       => true,
+        'has_archive'  => false,
+        'rewrite'      => array( 'slug' => 'notices' ),
+        'show_ui'      => true,
+        'menu_icon'    => 'dashicons-megaphone',
+        'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'page-attributes' ),
+        'show_in_rest' => true,
     ) );
+    if ( '1' !== get_option( 'ol_notice_rewrite_flushed' ) ) {
+        flush_rewrite_rules( false );
+        update_option( 'ol_notice_rewrite_flushed', '1' );
+    }
     register_post_type( 'ol_gallery', array(
         'labels'=>array('name'=>__('Gallery Items','oni-lana'),'singular_name'=>__('Gallery Item','oni-lana'),'add_new_item'=>__('Add Gallery Item','oni-lana')),
         'public'=>false,'show_ui'=>true,'menu_icon'=>'dashicons-format-gallery','supports'=>array('title','editor','thumbnail','page-attributes'),'show_in_rest'=>true,
@@ -410,8 +456,37 @@ function oni_lana_event_meta( $post ) {
 function oni_lana_notice_meta( $post ) {
     wp_nonce_field('ol_meta_save','ol_meta_nonce');
     $url=get_post_meta($post->ID,'_ol_url',true); $date=get_post_meta($post->ID,'_ol_notice_date',true);
-    ?><p><label>Notice Link<br><input class="widefat" type="url" name="ol_url" value="<?php echo esc_attr($url); ?>"></label></p>
-    <p><label>Notice Date<br><input type="date" name="ol_notice_date" value="<?php echo esc_attr($date); ?>"></label></p><?php
+    $attachment_ids = oni_lana_get_notice_attachment_ids( $post->ID );
+    ?>
+    <p><label>Notice Link (optional external URL)<br><input class="widefat" type="url" name="ol_url" value="<?php echo esc_attr($url); ?>"></label></p>
+    <p><label>Notice Date<br><input type="date" name="ol_notice_date" value="<?php echo esc_attr($date); ?>"></label></p>
+    <div class="ol-notice-attachments-admin">
+        <p><strong><?php esc_html_e( 'Notice Attachments (PDF, Images, DOCX)', 'oni-lana' ); ?></strong></p>
+        <input type="hidden" id="ol_notice_attachments" name="ol_notice_attachments" value="<?php echo esc_attr( implode( ',', $attachment_ids ) ); ?>">
+        <ul id="ol_notice_attachments_list" style="margin: 0 0 10px; padding-left: 18px;">
+            <?php foreach ( $attachment_ids as $att_id ) :
+                $att_url = wp_get_attachment_url( $att_id );
+                if ( ! $att_url ) {
+                    continue;
+                }
+                $filename = basename( (string) get_attached_file( $att_id ) );
+                if ( ! $filename ) {
+                    $filename = get_the_title( $att_id ) ?: ( '#' . $att_id );
+                }
+                ?>
+                <li data-attachment-id="<?php echo esc_attr( (string) $att_id ); ?>">
+                    <span><?php echo esc_html( $filename ); ?></span>
+                    <button type="button" class="button-link ol-remove-notice-file" style="margin-left: 8px; color: #b32d2e;"><?php esc_html_e( 'Remove', 'oni-lana' ); ?></button>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <p>
+            <button type="button" class="button button-primary" id="ol_select_notice_files"><?php esc_html_e( 'Add / Select Files (PDF, Images, DOCX)', 'oni-lana' ); ?></button>
+            <button type="button" class="button" id="ol_clear_notice_files"><?php esc_html_e( 'Clear All', 'oni-lana' ); ?></button>
+        </p>
+        <p class="description"><?php esc_html_e( 'Attach PDFs, images, or Word (.docx/.doc) files. All attached files appear automatically on the single notice page.', 'oni-lana' ); ?></p>
+    </div>
+    <?php
 }
 function oni_lana_gallery_meta( $post ) {
     wp_nonce_field('ol_meta_save','ol_meta_nonce');
@@ -467,6 +542,10 @@ function oni_lana_save_meta( $post_id ) {
         update_post_meta($post_id, '_ol_gallery_image_id', $ids ? $ids[0] : 0);
     } elseif (isset($_POST['ol_gallery_image_id'])) update_post_meta($post_id, '_ol_gallery_image_id', absint($_POST['ol_gallery_image_id']));
     if (isset($_POST['ol_gallery_caption'])) update_post_meta($post_id, '_ol_gallery_caption', sanitize_text_field(wp_unslash($_POST['ol_gallery_caption'])));
+    if (isset($_POST['ol_notice_attachments'])) {
+        $att_ids = array_filter(array_map('absint', preg_split('/[,\s]+/', sanitize_text_field(wp_unslash($_POST['ol_notice_attachments'])))));
+        update_post_meta($post_id, '_ol_notice_attachments', implode(',', array_values(array_unique($att_ids))));
+    }
 }
 add_action( 'save_post', 'oni_lana_save_meta' );
 
@@ -507,8 +586,7 @@ function oni_lana_customize( $wp_customize ) {
             'ol_secondary_color'=>array('Accent Brand Color','color','#d6a84f'),
         )),
         'oni_lana_general'=>array('General',array(
-            'ol_home_sidebar_enabled'=>array('Home Page Sidebar','checkbox',false),
-            'ol_blog_sidebar_enabled'=>array('Blog/Archive Sidebar','checkbox',false),
+            'ol_blog_sidebar_enabled'=>array('Blog/Post Sidebar','checkbox',false),
             'ol_preloader'=>array('Enable Preloader','checkbox',true),
             'ol_preloader_style'=>array('Preloader Style','select','spinner'),
         )),
@@ -639,13 +717,16 @@ function oni_lana_contact_form_shortcode() {
     if (isset($_POST['ol_contact_submit'])) {
         $result = oni_lana_validate_contact_submission($_POST);
         if ($result['success']) {
-            $to = sanitize_email(get_theme_mod('ol_contact_email', get_option('admin_email')));
+            $to = sanitize_email( get_option( 'admin_email' ) );
             $name = $result['values']['name'];
             $email = $result['values']['email'];
+            $site_name = trim( wp_strip_all_tags( get_theme_mod( 'ol_college_name', get_bloginfo( 'name' ) ) ) );
+            $from_name = $site_name ? ( $name . ' via ' . $site_name ) : $name;
             $subject = $result['values']['subject'] ?: 'College website enquiry';
             $message = $result['values']['message'];
             $headers = array(
                 'Content-Type: text/html; charset=UTF-8',
+                'From: ' . $from_name . ' <' . $to . '>',
                 'Reply-To: ' . $name . ' <' . $email . '>',
             );
             $body = '<p><strong>Name:</strong> '.esc_html($name).'</p>'

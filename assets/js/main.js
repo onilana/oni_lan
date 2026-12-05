@@ -151,4 +151,37 @@ document.addEventListener('DOMContentLoaded', function () {
         window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 120); });
         render();
     });
+
+    const siteHeader = document.querySelector('.site-header');
+    if (siteHeader) {
+        const updateHeaderScroll = function () {
+            siteHeader.classList.toggle('is-scrolled', window.scrollY > 12);
+        };
+        updateHeaderScroll();
+        window.addEventListener('scroll', updateHeaderScroll, { passive: true });
+    }
+
+    const revealTargets = document.querySelectorAll(
+        '.section-heading, .about-copy, .about-card, .programme-card, .post-card, .event-card, .stat-item, .notice-archive-card, .gallery-album, .admission-section, .contact-info > div, .footer-widget'
+    );
+    if (revealTargets.length) {
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion || !('IntersectionObserver' in window)) {
+            revealTargets.forEach(function (el) { el.classList.add('is-visible'); });
+        } else {
+            revealTargets.forEach(function (el, idx) {
+                el.classList.add('ol-reveal');
+                el.style.setProperty('--reveal-delay', ((idx % 4) * 55) + 'ms');
+            });
+            const observer = new IntersectionObserver(function (entries, obs) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+            revealTargets.forEach(function (el) { observer.observe(el); });
+        }
+    }
 });

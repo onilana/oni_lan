@@ -5,7 +5,7 @@ get_header();
 <section class="container section gallery-page">
     <div class="section-heading">
         <div class="section-meta">Explore</div>
-        <h1><?php the_title(); ?></h1>
+        <h2><?php the_title(); ?></h2>
         <p>Browse the selected photos from each gallery album.</p>
     </div>
     <div class="gallery-albums gallery-albums-grid">

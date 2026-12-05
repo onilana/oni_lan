@@ -33,7 +33,7 @@ get_header();
                             <time datetime="<?php echo esc_attr($notice_date ?: get_the_date('c')); ?>"><?php echo esc_html($notice_date_label); ?></time>
                             <div>
                                 <h3>
-                                    <?php if ($notice_url): ?><a href="<?php echo esc_url($notice_url); ?>"><?php the_title(); ?></a><?php else: ?><?php the_title(); ?><?php endif; ?>
+                                    <a href="<?php echo esc_url( $notice_url ?: get_permalink() ); ?>"><?php the_title(); ?></a>
                                 </h3>
                                 <?php if (get_the_excerpt()): ?><p><?php echo esc_html(wp_trim_words(get_the_excerpt(), 16)); ?></p><?php endif; ?>
                             </div>
@@ -45,11 +45,14 @@ get_header();
                 endif;
                 ?>
             </div>
+            <div class="notice-board-footer">
+                <a class="text-link" href="<?php echo esc_url( oni_lana_get_notice_board_page_url() ); ?>"><?php esc_html_e( 'View All Notices', 'oni-lana' ); ?> &rarr;</a>
+            </div>
         </aside>
     </div>
 </section>
 
-<div class="home-main-sections<?php echo (get_theme_mod('ol_home_sidebar_enabled', false) && is_active_sidebar('sidebar-1')) ? ' has-home-sidebar' : ''; ?>">
+<div class="home-main-sections">
     <div class="home-body-content">
         <?php
         if (is_page() && have_posts()):
@@ -72,15 +75,8 @@ get_header();
         get_template_part('template-parts/content-events');
         get_template_part('template-parts/content-blog');
         get_template_part('template-parts/content-gallery');
-        get_template_part('template-parts/content-quick-links');
         ?>
     </div>
-
-    <?php if (get_theme_mod('ol_home_sidebar_enabled', false) && is_active_sidebar('sidebar-1')): ?>
-        <aside class="sidebar home-sidebar" aria-label="Homepage Sidebar">
-            <?php dynamic_sidebar('sidebar-1'); ?>
-        </aside>
-    <?php endif; ?>
 </div>
 
 <?php get_template_part('template-parts/content-popup'); ?>

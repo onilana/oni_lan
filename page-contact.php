@@ -3,7 +3,7 @@
 get_header();
 ?>
 <section class="container section contact-page">
-    <div class="section-heading"><div class="section-meta">Get in touch</div><h1><?php the_title(); ?></h1></div>
+    <div class="section-heading"><div class="section-meta">Get in touch</div><h2><?php the_title(); ?></h2></div>
     <div class="contact-layout">
         <div>
             <?php while (have_posts()): the_post(); the_content(); endwhile; ?>

@@ -32,3 +32,64 @@ jQuery(function($){
     });
     $(document).on('click','#ol_remove_gallery_images',function(e){e.preventDefault();$('#ol_gallery_image_ids').val('');$('#ol_gallery_preview').empty();});
 });
+
+jQuery(function($){
+    let noticeFilesFrame;
+    function syncNoticeIds(){
+        const ids=[];
+        $('#ol_notice_attachments_list li').each(function(){
+            const id=Number($(this).attr('data-attachment-id'));
+            if(id) ids.push(id);
+        });
+        $('#ol_notice_attachments').val(ids.join(','));
+    }
+    function renderNoticeFiles(selection){
+        const $list=$('#ol_notice_attachments_list').empty();
+        const ids=[];
+        selection.each(function(model){
+            const data=model.toJSON();
+            if(!data.id || ids.indexOf(data.id)!==-1) return;
+            ids.push(data.id);
+            const name=data.filename || data.title || ('#'+data.id);
+            const $li=$('<li/>',{'data-attachment-id':data.id});
+            $('<span/>',{text:name}).appendTo($li);
+            $('<button/>',{type:'button',class:'button-link ol-remove-notice-file',text:'Remove',style:'margin-left:8px;color:#b32d2e;'}).appendTo($li);
+            $list.append($li);
+        });
+        $('#ol_notice_attachments').val(ids.join(','));
+    }
+    $(document).on('click','#ol_select_notice_files',function(e){
+        e.preventDefault();
+        if(noticeFilesFrame){ noticeFilesFrame.open(); return; }
+        noticeFilesFrame=wp.media({
+            title:'Select Notice Attachments (PDF, Images, DOCX)',
+            button:{text:'Attach Files'},
+            library:{type:['application/pdf','image','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword']},
+            multiple:true
+        });
+        noticeFilesFrame.on('open',function(){
+            const ids=($('#ol_notice_attachments').val()||'').split(',').map(Number).filter(Boolean);
+            const selection=noticeFilesFrame.state().get('selection');
+            selection.reset();
+            ids.forEach(function(id){
+                const att=wp.media.attachment(id);
+                att.fetch();
+                selection.add(att);
+            });
+        });
+        noticeFilesFrame.on('select',function(){
+            renderNoticeFiles(noticeFilesFrame.state().get('selection'));
+        });
+        noticeFilesFrame.open();
+    });
+    $(document).on('click','.ol-remove-notice-file',function(e){
+        e.preventDefault();
+        $(this).closest('li').remove();
+        syncNoticeIds();
+    });
+    $(document).on('click','#ol_clear_notice_files',function(e){
+        e.preventDefault();
+        $('#ol_notice_attachments_list').empty();
+        $('#ol_notice_attachments').val('');
+    });
+});

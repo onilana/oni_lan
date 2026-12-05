@@ -25,9 +25,9 @@
         </section>
 
         <section class="footer-widget">
-            <h3 class="widget-title"><?php esc_html_e('Resources', 'oni-lana'); ?></h3>
+            <h3 class="widget-title"><?php esc_html_e('Quick Links', 'oni-lana'); ?></h3>
             <ul>
-                <li><a href="<?php echo esc_url(home_url('/student-portal')); ?>"><?php esc_html_e('Student Portal', 'oni-lana'); ?></a></li>
+                <li><a href="<?php echo esc_url('https://scholarships.gov.in'); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Scholarship', 'oni-lana'); ?></a></li>
                 <li><a href="<?php echo esc_url(home_url('/faculty-staff')); ?>"><?php esc_html_e('Faculty & Staff', 'oni-lana'); ?></a></li>
                 <li><a href="<?php echo esc_url(home_url('/parent-resources')); ?>"><?php esc_html_e('Parent Resources', 'oni-lana'); ?></a></li>
                 <li><a href="<?php echo esc_url(home_url('/library')); ?>"><?php esc_html_e('Library', 'oni-lana'); ?></a></li>
